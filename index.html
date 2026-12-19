@@ -81,9 +81,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 <body>
 <canvas id="c" aria-label="An animated Christmas tree decorated with photos"></canvas>
 
-<h1 id="t" class="serif rv"></h1>
 <p id="m" class="serif rv"></p>
-<div id="hint" class="fade"></div>
 
 <button id="again" class="icon" aria-label="Play again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
 <button id="snd" class="icon" aria-label="Music on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="x" d="M3 3l18 18"/></svg></button>
@@ -99,7 +97,6 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 <div id="lb" hidden>
   <img id="lbImg" alt="">
   <div id="lbCount"></div>
-  <div id="lbTip"></div>
   <button id="lbClose" class="lbb" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button id="lbPrev" class="lbb" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="lbNext" class="lbb" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -159,7 +156,7 @@ let zoom=1,panX=0,panY=0,yaw=0.4,pitch=0.14,vel=0,lastUser=-99;
 function resize(){
  DPR=Math.min(devicePixelRatio||1,quality<1?1:1.6);W=innerWidth;H=innerHeight;
  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
- unit=Math.min(W*0.55,H*0.243);
+ unit=Math.min(W*0.465,H*0.25);
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;
  const b=bg.getContext('2d');b.scale(DPR,DPR);
  let gr=b.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#03050b');gr.addColorStop(1,'#0a1128');
@@ -226,37 +223,38 @@ const BARKS=(()=>{const c=document.createElement('canvas');c.width=200;c.height=
  for(let i=0;i<40;i++){const y=4+r()*40;x.lineWidth=.6+r();x.beginPath();x.moveTo(r()*200,y);x.lineTo(r()*200,y+(r()-.5)*3);x.stroke()}return c})();
 
 /* ---------- a fir tree made of branches ---------- */
-const YB=-0.98,YT=1.25,R0=0.86,TRUNK0=-1.3;
+const YB=-0.56,YT=1.3,R0=1.0,TRUNK0=-1.42;
 const env=y=>{const t=clamp((y-YB)/(YT-YB),0,1);return R0*(1-t)+0.035};
 let quality=1,perf=[0,0],N,fBa,fBr,fBy,fTa,fTr,fTy,fW,fS,fV,fF,fD,fQ,fK,fCa,fSa,typ;
 function buildTree(){
  const r=mulberry(42),F=[];
  const add=(ba,br,by,ta,tr,ty,w,sh,d,ty_=0)=>F.push([ba,br,by,ta,tr,ty,w,sh,d,ty_]);
- add(0,0,TRUNK0-.02,0,0,YB+.75,.15,1,2.7,1);
+ add(0,0,TRUNK0,0,0,YB+.4,.27,1,.5,1);
+ add(0,0,YB+.3,0,0,YT-.3,.12,1,1.4,1);
  for(let i=0;i<70;i++){const t=Math.pow(r(),1.3)*.9,y=YB+t*(YT-YB),a=r()*TAU,l=env(y)*(.35+.35*r());
-  add(a,.02,y+.04,a+(r()-.5)*.4,l,y-.12*l,.45*l+.05,.32+.15*r(),1.1+t*2.6+r()*.3,3)}
+  add(a,.02,y+.04,a+(r()-.5)*.4,l,y-.12*l,.45*l+.05,.32+.15*r(),1.3+t*2.4+r()*.2,3)}
  const LV=18;
- for(let k=0;k<LV;k++){const t=k/(LV-1)*.93,y=YB+t*(YT-YB)+(r()-.5)*.03,nb=Math.round(5+10*(1-t)),d0=1.2+t*2.6;
-  for(let b=0;b<nb;b++){const a=b/nb*TAU+k*2.39996+(r()-.5)*.35,len=env(y)*(.9+.2*r()),dd=d0+r()*.3;
+ for(let k=0;k<LV;k++){const t=k/(LV-1)*.93,y=YB+t*(YT-YB)+(r()-.5)*.03,nb=Math.round(5+11*(1-t)),d0=1.4+t*2.4;
+  for(let b=0;b<nb;b++){const a=b/nb*TAU+k*2.39996+(r()-.5)*.35,len=env(y)*(.9+.2*r()),dd=d0+r()*.25;
    add(a,.03,y,a+(r()-.5)*.08,len,y-.24*len,.46*len+.05,.82+.18*r(),dd);
    for(const sd of[-1,1])add(a,len*.42,y-.05*len,a+sd*(.3+.15*r())*Math.min(1,.5/len),len*.88,y-.27*len,.36*len+.04,.68+.2*r(),dd+.15);
    add(a+.12,.15*len,y+.04,a+.18,.72*len,y-.06*len,.34*len+.04,.9+.1*r(),dd+.2,2)}}
- add(0,0,YT-.42,0,0,YT+.03,.16,1,3.8);
- for(let i=0;i<6;i++){const a=i/6*TAU;add(a,.02,YT-.3,a,.12,YT-.12,.1,.9,3.7)}
+ add(0,0,YT-.42,0,0,YT+.03,.16,1,3.7);
+ for(let i=0;i<6;i++){const a=i/6*TAU;add(a,.02,YT-.3,a,.12,YT-.12,.1,.9,3.6)}
  N=F.length;const A=()=>new Float32Array(N);
  fBa=A();fBr=A();fBy=A();fTa=A();fTr=A();fTy=A();fW=A();fS=A();fD=A();fQ=A();fK=A();fCa=A();fSa=A();fV=new Uint8Array(N);fF=new Uint8Array(N);typ=new Uint8Array(N);
  F.forEach((f,i)=>{[fBa[i],fBr[i],fBy[i],fTa[i],fTr[i],fTy[i],fW[i],fS[i],fD[i],typ[i]]=f;fV[i]=r()*FV|0;fF[i]=r()<.5;
-  fQ[i]=1.1+r()*.7;fK[i]=(r()*2-1)*1.2;const m=(f[0]+f[3])/2;fCa[i]=Math.cos(m);fSa[i]=Math.sin(m)});
- fbx=A();fby=A();ftx=A();fty=A();fsc=A();fal=A();
+  const dr=f[4]-f[1],dv=f[5]-f[2];fQ[i]=Math.hypot(dr,dv);fK[i]=Math.atan2(dv,dr);const m=(f[0]+f[3])/2;fCa[i]=Math.cos(m);fSa[i]=Math.sin(m)});
+ fbx=A();fby=A();ftx=A();fty=A();fsc=A();fal=A();fwk=A();
 }
 /* baubles */
 const NBA=26;const bA=new Float32Array(NBA),bR=new Float32Array(NBA),bY=new Float32Array(NBA),bC=new Uint8Array(NBA);
-{const r=mulberry(11);for(let i=0;i<NBA;i++){const t=.04+.82*((i*.618+r()*.2)%1),y=YB+t*(YT-YB)-.06;bA[i]=i*2.39996+r()*.5;bR[i]=env(y+.05)*.9;bY[i]=y;bC[i]=i%3}}
+{const r=mulberry(11);for(let i=0;i<NBA;i++){const t=.02+.82*((i*.618+r()*.2)%1),y=YB+t*(YT-YB)-.1;bA[i]=i*2.39996+r()*.5;bR[i]=env(y+.05)*.9;bY[i]=y;bC[i]=i%3}}
 /* light wire */
 const NW=440,BSTEP=4,NB=Math.floor(NW/BSTEP);let TURNS=4.6;
 const wA=new Float32Array(NW),wR=new Float32Array(NW),wY=new Float32Array(NW),wS=new Float32Array(NW);
 function buildWire(n){TURNS=[.38,.62,1.38].map(k=>k*n/.84).sort((a,b)=>Math.abs(a-5)-Math.abs(b-5))[0];
- for(let i=0;i<NW;i++){const s=i/(NW-1),y=YT-.12-s*(YT-YB-.02);wS[i]=s;wY[i]=y;wR[i]=env(y+.08)*.97+.025;wA[i]=s*TURNS*TAU+.3}}
+ for(let i=0;i<NW;i++){const s=i/(NW-1),y=YT-.12-s*(YT-YB+.14);wS[i]=s;wY[i]=y;wR[i]=env(y+.08)*.97+.025;wA[i]=s*TURNS*TAU+.3}}
 buildWire(9);
 
 /* ---------- photos ---------- */
@@ -318,7 +316,7 @@ function plan(){
 }
 function restart(){
  plan();t0=performance.now()/1000-(reduce?T.hint:0);
- ['t','m','hint'].forEach(id=>$(id).classList.remove('on'));
+ $('m').classList.remove('on');
  shown={};lbClose();
 }
 
@@ -334,7 +332,7 @@ function proj(x,y,z){
 }
 
 /* ---------- frame ---------- */
-let ids=[],keys=new Float32Array(0),NI=0,prev=0,fbx,fby,ftx,fty,fsc,fal;
+let ids=[],keys=new Float32Array(0),NI=0,prev=0,fbx,fby,ftx,fty,fsc,fal,fwk;
 const B0=()=>N, W0=()=>N+NW-1, A0=()=>N+NW-1+NB, F0=()=>N+NW-1+NB+NBA;
 const NBK=512,cnt=new Int32Array(NBK+1);let bk=new Int16Array(0);
 function alloc(){NI=F0()+photos.length;keys=new Float32Array(NI);ids=new Int32Array(NI);bk=new Int16Array(NI)}
@@ -356,7 +354,7 @@ function frame(now){
  if(!dragging){yaw+=(vel+auto*idle)*dt;vel*=Math.exp(-dt*2.2)}
  if(zoomT!==null){zoom=lerp(zoom,zoomT,.15);panX=lerp(panX,0,.15);panY=lerp(panY,0,.15);if(Math.abs(zoom-zoomT)<.003){zoom=zoomT;zoomT=null}}
  cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
- CX=W/2+panX;CY=H*.455+panY;U=unit*zoom;
+ CX=W/2+panX;CY=H*.44+panY;U=unit*zoom;
  const spin=vel+auto*idle;
 
  g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
@@ -372,17 +370,17 @@ function frame(now){
   const gr=g.createRadialGradient(0,0,0,0,0,U*1.4);gr.addColorStop(0,'#ffd7a044');gr.addColorStop(.5,'#9fb8ff14');gr.addColorStop(1,'#9fb8ff00');
   g.fillStyle=gr;g.beginPath();g.arc(0,0,U*1.4,0,TAU);g.fill();g.restore()}
 
- // branches
- const built=t>7.3;
+ // branches: the trunk grows up, then each branch unfolds outward like an opening umbrella
  for(let i=0;i<N;i++){
-  let th=0,m=1,dy=0,ro=0,al=1;
-  if(typ[i]===1){const k=clamp((t-fD[i])/3,0,1),e=easeOut(k);proj(0,TRUNK0-.02,0);fbx[i]=PX;fby[i]=PY;proj(0,lerp(TRUNK0,fTy[i],e),0);ftx[i]=PX;fty[i]=PY;
-   fsc[i]=PS;fal[i]=Math.min(1,k*2.5);keys[i]=k>0?0:-99;continue}
-  if(!built){const k=clamp((t-fD[i])/2.2,0,1),e=ease(k);th=-(1-e)*2*Math.PI+(1-e)*Math.max(t,0)*.15;m=lerp(fQ[i],1,e);ro=(1-e)*.6;dy=(1-e)*fK[i];
-   al=t<0?0:Math.min(1,t/1.2)*e*e}
-  let a=fBa[i]+th,rr=fBr[i]*m+ro;proj(rr*Math.cos(a),fBy[i]+dy,rr*Math.sin(a));fbx[i]=PX;fby[i]=PY;const z1=PZ,s1=PS;
-  a=fTa[i]+th;rr=fTr[i]*m+ro;proj(rr*Math.cos(a),fTy[i]+dy,rr*Math.sin(a));ftx[i]=PX;fty[i]=PY;
-  fsc[i]=(s1+PS)/2;fal[i]=al;keys[i]=typ[i]===1?0:quality<.5&&typ[i]>1?-99:(z1+PZ)/2;
+  if(typ[i]===1){const k=clamp((t-fD[i])/(i?2.2:1.1),0,1),e=easeOut(k);proj(0,fBy[i],0);fbx[i]=PX;fby[i]=PY;proj(0,lerp(fBy[i],fTy[i],e),0);ftx[i]=PX;fty[i]=PY;
+   fsc[i]=PS;fal[i]=Math.min(1,k*4);fwk[i]=1;keys[i]=k>0?0:-99;continue}
+  const k=t>9?1:clamp((t-fD[i])/1.5,0,1);
+  if(k<=0||(quality<.5&&typ[i]>1)){keys[i]=-99;continue}
+  const e=k<1?easeBack(k):1,ang=lerp(1.25,fK[i],e),len=fQ[i]*lerp(.3,1,Math.min(1,e)),ca=Math.cos(fBa[i]),sa=Math.sin(fBa[i]);
+  proj(fBr[i]*ca,fBy[i],fBr[i]*sa);fbx[i]=PX;fby[i]=PY;const z1=PZ,s1=PS;
+  const ta=lerp(fBa[i],fTa[i],Math.min(1,e)),tr=fBr[i]+Math.cos(ang)*len;
+  proj(tr*Math.cos(ta),fBy[i]+Math.sin(ang)*len,tr*Math.sin(ta));ftx[i]=PX;fty[i]=PY;
+  fsc[i]=(s1+PS)/2;fal[i]=Math.min(1,k*3);fwk[i]=lerp(.45,1,Math.min(1,e));keys[i]=(z1+PZ)/2;
  }
  // wire, bulbs
  const wp=started?ease(clamp((t-T.wire0)/(T.wire1-T.wire0),0,1)):0;
@@ -390,7 +388,7 @@ function frame(now){
  for(let i=0;i<NW-1;i++)keys[N+i]=wS[i]<wp?(wz[i]+wz[i+1])/2+.01:-99;
  for(let b=0;b<NB;b++){const i=b*BSTEP;keys[W0()+b]=wS[i]<wp?wz[i]+.02:-99}
  // baubles
- for(let b=0;b<NBA;b++){const k=clamp((t-2.4-(bY[b]-YB)*1.1)/1.4,0,1);
+ for(let b=0;b<NBA;b++){const k=clamp((t-3.2-(bY[b]-YB)*1.1)/1.2,0,1);
   if(!balls||k<=0){keys[A0()+b]=-99;continue}
   const yy=bY[b]+(1-easeOut(k))*.6;proj(bR[b]*Math.cos(bA[b]),yy,bR[b]*Math.sin(bA[b]));bx[b]=PX;by[b]=PY;bs[b]=PS*k;keys[A0()+b]=PZ+.015}
  // photos
@@ -418,7 +416,7 @@ function frame(now){
   const id=ids[j],z=keys[id];
   if(id<N){
    const a=fal[id];if(a<=.01)continue;
-   const bxp=fbx[id],byp=fby[id];let dx=ftx[id]-bxp,dy=fty[id]-byp,Lp=Math.hypot(dx,dy);const wp=fW[id]*U*fsc[id];
+   const bxp=fbx[id],byp=fby[id];let dx=ftx[id]-bxp,dy=fty[id]-byp,Lp=Math.hypot(dx,dy);const wp=fW[id]*U*fsc[id]*fwk[id];
    if(Lp<wp*.7){if(Lp<.01){dx=0;dy=1;Lp=1}const e=wp*.7;dx=dx/Lp*e;dy=dy/Lp*e;Lp=e}
    const c=dx/Lp,sn=dy/Lp;let spr;
    if(typ[id]===1)spr=BARKS;
@@ -493,9 +491,8 @@ function frame(now){
  g.globalAlpha=1;
 
  if(started){
-  if(t>T.title&&!shown.t){shown.t=1;$('t').classList.add('on');$('again').classList.add('on')}
-  if(t>T.msg&&!shown.m){shown.m=1;$('m').classList.add('on')}
-  if(t>T.hint&&!shown.h){shown.h=1;$('hint').classList.add('on');setTimeout(()=>$('hint').classList.remove('on'),9000)}
+  if(t>T.title&&!shown.t){shown.t=1;$('again').classList.add('on')}
+  if(t>T.title+.6&&!shown.m){shown.m=1;if(msgText())$('m').classList.add('on')}
  }
 }
 
@@ -521,7 +518,7 @@ function up(e){
 }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();lastUser=performance.now()/1000;zoomT=null;zoomAt(clamp(zoom*Math.exp(-e.deltaY*.0015),.75,3.2),e.clientX,e.clientY);clampPan()},{passive:false});
-function zoomAt(z,mx,my){const ox=W/2,oy=H*.455;panX=mx-ox-(mx-ox-panX)*z/zoom;panY=my-oy-(my-oy-panY)*z/zoom;zoom=z}
+function zoomAt(z,mx,my){const ox=W/2,oy=H*.44;panX=mx-ox-(mx-ox-panX)*z/zoom;panY=my-oy-(my-oy-panY)*z/zoom;zoom=z}
 function clampPan(){const lx=W*.5*zoom,ly=H*.5*zoom;panX=clamp(panX,-lx,lx);panY=clamp(panY,-ly,ly);if(zoom<=1.02){panX*=.9;panY*=.9}}
 function tap(x,y){
  let best=-1,bz=-9;
@@ -537,7 +534,7 @@ addEventListener('keydown',e=>{if(!$('lb').hidden){if(e.key==='Escape')lbClose()
 /* ---------- full-screen photo viewer ---------- */
 const lb=$('lb'),im=$('lbImg');let cur=0,lz=1,lx=0,ly=0,sw=0,lpts=new Map(),lpin=null,ldown=0,lmoved=0,ltap=0;
 function lbApply(anim){im.style.transition=anim?'transform .3s ease':'none';im.style.transform=`translate(${lx+sw}px,${ly}px) scale(${lz})`}
-function lbOpen(i){cur=i;lz=1;lx=ly=sw=0;im.src=photos[i].url;$('lbCount').textContent=(i+1)+' / '+photos.length;$('lbTip').textContent=TEXT[lang].tip;
+function lbOpen(i){cur=i;lz=1;lx=ly=sw=0;im.src=photos[i].url;$('lbCount').textContent=(i+1)+' / '+photos.length;
  lb.hidden=false;im.style.opacity=1;im.style.transition='none';im.style.transform='scale(.85)';requestAnimationFrame(()=>{lb.classList.add('on');lbApply(true)})}
 function lbClose(){if(lb.hidden)return;lb.classList.remove('on');setTimeout(()=>lb.hidden=true,300)}
 function lbGo(d){const n=photos.length;im.style.transition='transform .22s ease-in,opacity .22s';im.style.transform=`translateX(${-d*60}vw)`;im.style.opacity=0;
@@ -591,8 +588,9 @@ function words(el,text,letters){el.textContent='';let k=0;const zh=/[\u3400-\u9f
   for(const p of parts){if(/^\s+$/.test(p)){el.appendChild(document.createTextNode(p));continue}if(!p)continue;
    const s=document.createElement('span');s.className='w';s.textContent=p;s.style.setProperty('--d',(k++*(letters?.07:zh?.05:.09)).toFixed(2)+'s');el.appendChild(s)}})}
 function setLang(l){lang=l==='zh'?'zh':'en';document.documentElement.lang=lang==='zh'?'zh-CN':'en';const X=TEXT[lang];
- $('introText').textContent=X.intro;$('open').textContent=X.open;words($('t'),X.title,true);words($('m'),message||X.msg,false);$('hint').textContent=X.hint}
-function applyLook(h){setLang(h.lang);message=(h.msg||'').trim()||null;setLang(h.lang);pal=PAL[h.pal]?h.pal:'colour';balls=h.ba!==false&&h.ba!==0;setPal()}
+ $('introText').textContent=X.intro;$('open').textContent=X.open;words($('m'),msgText(),false)}
+function msgText(){return message===null?TEXT[lang].msg:message}
+function applyLook(h){setLang(h.lang);message=(h.msg||'').trim();setLang(h.lang);pal=PAL[h.pal]?h.pal:'colour';balls=h.ba!==false&&h.ba!==0;setPal()}
 
 /* ---------- opening a locked gift ---------- */
 const b64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
