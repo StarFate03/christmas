@@ -288,16 +288,20 @@ function cardOf(src){
 const BACK=cardOf(null);
 let ghosts=[];
 function makePhotos(list){
- buildWire(list.length);const n=list.length,r=mulberry(n*13+3),K=n+Math.max(26,44-n),real=new Set();
+ buildWire(list.length);const n=list.length,r=mulberry(n*13+3),G=Math.max(30,48-n),Y0=TRUNK0+.25,Y1=YT+.1;
  photos=list.map((p,i)=>{
-  const s=.08+(i+.5)/n*.86,wi=Math.min(NW-1,Math.round(s*(NW-1))),k=Math.round((i+.5)*K/n-.5);real.add(k);
-  return{src:p.src,url:p.url,card:cardOf(p.src),C:{a:wA[wi],r:wR[wi]+.045,y:wY[wi]},...card(k,K,r),hit:null};
+  const s=.08+(i+.5)/n*.86,wi=Math.min(NW-1,Math.round(s*(NW-1)));
+  // each real photo spins at the height of its own spot on the lights, so it only glides sideways onto it
+  const u=clamp((wY[wi]-Y0)/(Y1-Y0),.04,.96);
+  return{src:p.src,url:p.url,card:cardOf(p.src),C:{a:wA[wi],r:wR[wi]+.045,y:wY[wi]},...card(u,r),cd:r()*.7,hit:null};
  });
- ghosts=[];for(let k=0;k<K;k++)if(!real.has(k))ghosts.push({pi:k%n,...card(k,K,r),out:0});
- ghosts.forEach(c=>c.out=2.8+c.u*2.4+r()*.25);
+ // copies: shuffled photos at random heights, so no repeating pattern
+ const deck=[];while(deck.length<G)for(const j of[...Array(n).keys()].sort(()=>r()-.5))deck.push(j);
+ ghosts=deck.slice(0,G).map(pi=>({pi,...card(.02+r()*.96,r),out:0}));
+ ghosts.forEach(c=>c.out=2.8+c.u*2.4+r()*.35);
  alloc();
 }
-function card(k,K,r){const u=clamp((k+.5)/K+(r()-.5)*1.6/K,.02,.98),ph=r()*TAU;return{u,ph,spd:.78+r()*.5,ro:(r()-.5)*.3,bf:.7+r()*1.4,bA:.04+r()*.1,tin:.05+r()*.6,rd:r()<.5?-1:1,sA:ph+(r()-.5)*2,sR:2.6+r()*.7,sY:(r()*2-1)*2.4}}
+function card(u,r){const ph=r()*TAU;return{u,ph,spd:.72+r()*.62,ro:(r()-.5)*.55,bf:.6+r()*1.8,bA:.05+r()*.16,sz:.85+r()*.3,tin:.05+r()*.6,rd:r()<.5?-1:1,sA:ph+(r()-.5)*2,sR:2.6+r()*.7,sY:(r()*2-1)*2.4}}
 /* where a card is inside the spinning tornado: narrow at the bottom, wide at the top, slowly becoming the tree's shape */
 let TA,TR,TY;
 const omega=c=>6.3*c.spd*(1.1-.2*c.u);
@@ -323,8 +327,8 @@ async function blobsToPhotos(blobs){
 let t0=0,started=false,T={},shown={};
 function plan(){
  const n=photos.length,gap=Math.min(.32,3.4/n);
- T={wire0:2.6,wire1:5.2,clip0:5.1,gap,clipDur:1.3};
- T.star0=T.clip0+(n-1)*gap+T.clipDur-.3;T.star1=T.star0+1.1;T.title=T.star1+.3;T.msg=T.title+1.8;T.hint=T.msg+2.8;
+ T={wire0:2.6,wire1:5.2,clip0:5.1,gap,clipDur:1.6};
+ T.star0=T.clip0+.7+T.clipDur-.3;T.star1=T.star0+1.1;T.title=T.star1+.3;T.msg=T.title+1.8;T.hint=T.msg+2.8;
 }
 function restart(){
  plan();t0=performance.now()/1000-(reduce?T.hint:0);
@@ -406,20 +410,20 @@ function frame(now){
  // photos: the real ones ride the tornado, then clip onto the lights
  const n=photos.length,base=F0(),gb=base+n;
  for(let i=0;i<n;i++){
-  const p=photos[i],tc=T.clip0+i*T.gap,sway=Math.sin(now*1.3+p.ph)*.05-clamp(spin*.12,-.45,.45);let a,r,y,vis=started&&t>=p.tin;
+  const p=photos[i],tc=T.clip0+p.cd,sway=Math.sin(now*1.3+p.ph)*.05-clamp(spin*.12,-.45,.45);let a,r,y,vis=started&&t>=p.tin;
   if(vis){
-   if(t<tc){[a,r,y]=place(p,t,now);p.mul=.85}
+   if(t<tc){[a,r,y]=place(p,t,now);p.mul=.85*p.sz}
    else if(t<tc+T.clipDur){const D=T.clipDur,e=(t-tc)/D,w=omega(p);torn(p,tc);const a0=TA,r0=TR,y0=TY;
     const aT=p.C.a+TAU*Math.ceil((a0+w*D*.45-p.C.a)/TAU),h00=2*e*e*e-3*e*e+1,h10=e*e*e-2*e*e+e,h01=-2*e*e*e+3*e*e,se=ease(e);
     a=h00*a0+h10*D*w+h01*aT;r=lerp(r0,p.C.r,se);y=lerp(y0,p.C.y,se)+Math.sin(Math.PI*e)*.15;p.ap=1;
-    p.rot=lerp(Math.sin(now*3.2+p.ph)*.35,sway,se);p.flip=lerp(Math.sin(now*2.4+p.ph)*.8,0,se);p.mul=lerp(.85,1,se)}
+    p.rot=lerp(Math.sin(now*3.2+p.ph)*.35,sway,se);p.flip=lerp(Math.sin(now*2.4+p.ph)*.8,0,se);p.mul=lerp(.85*p.sz,1,se)}
    else{a=p.C.a;r=p.C.r;y=p.C.y;p.rot=sway;p.flip=0;p.mul=1;p.ap=1}
    proj(r*Math.cos(a),y,r*Math.sin(a));if(PS>3.2)vis=false;else{p.x=PX;p.y=PY;p.z=PZ;p.s=PS}}
   keys[base+i]=vis?p.z+.04:-99;p.vis=vis;
  }
  // the copies: they spin with the tornado and turn into sparkles as the light rises past them
  for(let j=0;j<ghosts.length;j++){const c=ghosts[j];let vis=started&&t>=c.tin&&t<c.out+.8;
-  if(vis){const [a,r,y]=place(c,t,now),e=clamp((t-c.out)/.8,0,1);c.fade=e;c.mul=.85*(1-e*.85);
+  if(vis){const [a,r,y]=place(c,t,now),e=clamp((t-c.out)/.8,0,1);c.fade=e;c.mul=.85*c.sz*(1-e*.85);
    proj(r*(1+e*.15)*Math.cos(a),y+e*.1,r*(1+e*.15)*Math.sin(a));if(PS>3.2)vis=false;else{c.x=PX;c.y=PY;c.z=PZ;c.s=PS}}
   keys[gb+j]=vis?c.z+.04:-99;
  }
