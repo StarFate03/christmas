@@ -79,7 +79,7 @@ ol.steps li p{margin:0 0 8px}
 <section>
   <h2><span><span class="n">2</span>Words</span></h2>
   <label for="msg" class="hint" style="display:block;margin:0 0 6px">Message under the tree</label>
-  <textarea id="msg" maxlength="300"></textarea>
+  <textarea id="msg" maxlength="300" placeholder="Optional. Leave empty for no words on the tree."></textarea>
   <p class="hint">No names needed. Line breaks are kept. Leave it empty for no words at all.</p>
 </section>
 
@@ -123,7 +123,7 @@ ol.steps li p{margin:0 0 8px}
 {
 const $=id=>document.getElementById(id);
 const DEF={en:'made this little tree for you.\nhope your christmas is cosy and the new year is kind to you.',
- zh:'给你种了一棵小树。\n愿你的圣诞暖暖的，新的一年被温柔以待。'};
+ zh:''};
 const MAX=15,SIDE=1600,Q=.84;
 let S={lang:'zh',pal:'colour',ba:'0'},photos=[],edited=false,busy=false;
 
