@@ -507,9 +507,9 @@ function frame(now){
    let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
    return{A,B,C,nz,z:(A[2]+B[2]+C[2])/3,d:Math.max(0,nx*L3[0]+ny*L3[1]+nz*L3[2]),sp:Math.pow(Math.max(0,nx*L3[0]+ny*L3[1]+(nz+1)*L3[2]/1.4),18)}}).filter(q=>q.nz>0).sort((a,b)=>a.z-b.z);
   g.save();g.translate(x,y);
-  g.fillStyle='#7a5a24';g.fillRect(-s*.06,s*.4,s*.12,s*.28);
-  for(const q of tris){const l=.28+.8*q.d,sp=q.sp;
-   g.fillStyle=`rgb(${Math.min(255,212*l+255*sp)|0},${Math.min(255,158*l+240*sp)|0},${Math.min(255,52*l+200*sp)|0})`;
+  g.fillStyle='#b8913f';g.fillRect(-s*.06,s*.4,s*.12,s*.28);
+  for(const q of tris){const l=.62+.5*q.d,sp=q.sp;
+   g.fillStyle=`rgb(${Math.min(255,250*l+255*sp)|0},${Math.min(255,205*l+240*sp)|0},${Math.min(255,95*l+200*sp)|0})`;
    g.beginPath();g.moveTo(q.A[0],q.A[1]);g.lineTo(q.B[0],q.B[1]);g.lineTo(q.C[0],q.C[1]);g.closePath();g.fill();
    g.strokeStyle=`rgba(255,240,200,${.12+.3*q.d})`;g.lineWidth=Math.max(.4,s*.012);g.stroke()}
   g.restore();
