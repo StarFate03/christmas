@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -90,7 +90,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   <svg viewBox="0 0 24 24"><path fill="#ffd98a" d="M12 1.8l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9l7.1-.6z"/></svg>
   <p id="introText" class="serif"></p>
   <div id="bar" hidden><i></i></div>
-  <p id="err" hidden>This tree isn't ready yet. If the link is new, try again in a minute or two.<br><br>这棵树还没准备好。如果链接是刚做的，请过一两分钟再试。</p>
+  <p id="err" hidden>这棵树还没准备好。<br>如果链接是刚做的，请过一两分钟再试。</p>
   <button id="open"></button>
 </div>
 
@@ -106,7 +106,6 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 <div id="panel" hidden>
   <h3>Prototype settings</h3>
   <p>Only here to help you decide. The links you send won't show this.</p>
-  <div class="row"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">English</button><button data-v="zh">中文</button></div></div>
   <div class="row"><span>Lights</span><div class="seg" data-k="pal"><button data-v="colour">Colourful</button><button data-v="warm">Warm</button><button data-v="gold">Gold</button><button data-v="ice">Ice</button></div></div>
   <div class="row"><span>Sample photos</span><div class="seg" data-k="count"><button data-v="6">6</button><button data-v="9">9</button><button data-v="12">12</button><button data-v="15">15</button></div></div>
   <label class="btn wide">Try it with my own photos<input type="file" id="pick" accept="image/*" multiple hidden></label>
@@ -147,7 +146,7 @@ const PAL={warm:['#ffd7a0','#ffc978','#ffe6c0','#ffbf6b'],gold:['#ffcf5a','#ffb3
  colour:['#ff2a2a','#ffc21a','#1e9bff','#ff6a00','#c23cff','#19d46b','#ff3fa0'],ice:['#bfe8ff','#e8f7ff','#93ceff','#d6f0ff']};
 const BALLS={warm:[[176,20,40],[214,160,62],[236,224,196]],gold:[[214,160,62],[236,224,196],[150,24,38]],
  colour:[[190,26,46],[34,86,170],[214,160,62],[226,226,232]],ice:[[200,214,232],[110,150,210],[236,236,244]]};
-let lang=HASH==='zh'?'zh':'en', pal='colour', balls=false, count=9, message=null;
+let lang='zh', pal='colour', balls=false, count=9, message=null;
 
 /* ---------- sizing ---------- */
 let W,H,DPR,unit,bg;
@@ -222,7 +221,7 @@ const BARKS=(()=>{const c=document.createElement('canvas');c.width=200;c.height=
  for(let i=0;i<40;i++){const y=4+r()*40;x.lineWidth=.6+r();x.beginPath();x.moveTo(r()*200,y);x.lineTo(r()*200,y+(r()-.5)*3);x.stroke()}return c})();
 
 /* ---------- a fir tree made of branches ---------- */
-const YB=-0.56,YT=1.3,R0=1.0,TRUNK0=-1.42;
+const YB=-0.62,YT=1.42,R0=1.0,TRUNK0=-1.36;
 const env=y=>{const t=clamp((y-YB)/(YT-YB),0,1);return R0*(1-t)+0.035};
 let quality=1,perf=[0,0],N,fBa,fBr,fBy,fTa,fTr,fTy,fW,fS,fV,fF,fD,fQ,fK,fCa,fSa,typ;
 function buildTree(){
@@ -287,16 +286,28 @@ function cardOf(src){
  return c;
 }
 const BACK=cardOf(null);
+let ghosts=[];
 function makePhotos(list){
- buildWire(list.length);const n=list.length,r=mulberry(n*13+3);
+ buildWire(list.length);const n=list.length,r=mulberry(n*13+3),K=n+Math.max(26,44-n),real=new Set();
  photos=list.map((p,i)=>{
-  const s=.08+(i+.5)/n*.86,wi=Math.min(NW-1,Math.round(s*(NW-1))),la=i/n*TAU+.4,ly=-.75+((i*.618)%1)*1.85;
-  return{src:p.src,url:p.url,card:cardOf(p.src),
-   C:{a:wA[wi],r:wR[wi]+.045,y:wY[wi]},L:{a:la,r:1.25+(i%2)*.22,y:ly},S:{a:la+(r()-.5)*2,r:2.7+r()*.6,y:ly+(r()-.5)*3},
-   rd:r()<.5?-1:1,ph:r()*TAU,hit:null};
+  const s=.08+(i+.5)/n*.86,wi=Math.min(NW-1,Math.round(s*(NW-1))),k=Math.round((i+.5)*K/n-.5);real.add(k);
+  return{src:p.src,url:p.url,card:cardOf(p.src),C:{a:wA[wi],r:wR[wi]+.045,y:wY[wi]},...card(k,K,r),hit:null};
  });
+ ghosts=[];for(let k=0;k<K;k++)if(!real.has(k))ghosts.push({pi:k%n,...card(k,K,r),out:0});
+ ghosts.forEach(c=>c.out=2.6+c.u*2.5+r()*.3);
  alloc();
 }
+function card(k,K,r){const u=(k+.5)/K,ph=k*2.39996;return{u,ph,tin:.1+k/K*1,rd:r()<.5?-1:1,sA:ph+(r()-.5)*2,sR:2.6+r()*.7,sY:(r()*2-1)*2.4}}
+/* where a card is inside the spinning tornado: narrow at the bottom, wide at the top, slowly becoming the tree's shape */
+let TA,TR,TY;
+function torn(c,t){const tt=Math.min(t,7.5),spin=3*tt-.19*tt*tt+(t>7.5?.15*(t-7.5):0),m=ease(clamp((t-1.6)/2.4,0,1));
+ const y=lerp(TRUNK0+.2,YT+.05,c.u)+.06*Math.sin(t*1.3+c.ph*3);
+ TR=lerp(.1+1.1*Math.pow(c.u,1.25),env(y)*1.1+.16,m);TY=y;TA=c.ph+spin*(1.2-.35*c.u)}
+function place(c,t,now){
+ torn(c,t);let a=TA,r=TR,y=TY;
+ if(t<c.tin+1.4){const e=easeOut(clamp((t-c.tin)/1.4,0,1));a=lerp(c.sA,a,e);r=lerp(c.sR,r,e);y=lerp(c.sY,y,e);c.rot=(1-e)*c.rd*2.5*Math.PI+Math.sin(now*1.4+c.ph)*.3*e;c.flip=(1-e)*2*Math.PI+Math.sin(now+c.ph)*.7*e}
+ else{c.rot=Math.sin(now*1.4+c.ph)*.3;c.flip=Math.sin(now+c.ph)*.7}
+ return[a,r,y]}
 function samplePhotos(){
  const list=[];for(let i=0;i<count;i++){const c=sceneCanvas(i);list.push({src:c,url:c.toDataURL('image/jpeg',.86)})}
  makePhotos(list);
@@ -310,7 +321,7 @@ async function blobsToPhotos(blobs){
 let t0=0,started=false,T={},shown={};
 function plan(){
  const n=photos.length,gap=Math.min(.32,3.4/n);
- T={wire0:4.1,wire1:7.1,clip0:5.9,gap,clipDur:1.4};
+ T={wire0:5.3,wire1:7.9,clip0:6.2,gap,clipDur:1.4};
  T.star0=T.clip0+(n-1)*gap+T.clipDur-.3;T.star1=T.star0+1.1;T.title=T.star1+.3;T.msg=T.title+1.8;T.hint=T.msg+2.8;
 }
 function restart(){
@@ -334,7 +345,7 @@ function proj(x,y,z){
 let ids=[],keys=new Float32Array(0),NI=0,prev=0,fbx,fby,ftx,fty,fsc,fal,fwk;
 const B0=()=>N, W0=()=>N+NW-1, A0=()=>N+NW-1+NB, F0=()=>N+NW-1+NB+NBA;
 const NBK=512,cnt=new Int32Array(NBK+1);let bk=new Int16Array(0);
-function alloc(){NI=F0()+photos.length;keys=new Float32Array(NI);ids=new Int32Array(NI);bk=new Int16Array(NI)}
+function alloc(){NI=F0()+photos.length+ghosts.length;keys=new Float32Array(NI);ids=new Int32Array(NI);bk=new Int16Array(NI)}
 function order(){cnt.fill(0);let m=0;for(let i=0;i<NI;i++){const z=keys[i];if(z<-90){bk[i]=-1;continue}const b=clamp(((z+2.2)/4.4*NBK)|0,0,NBK-1);bk[i]=b;cnt[b+1]++;m++}
  for(let b=0;b<NBK;b++)cnt[b+1]+=cnt[b];for(let i=0;i<NI;i++){const b=bk[i];if(b>=0)ids[cnt[b]++]=i}return m}
 const wx=new Float32Array(NW),wyy=new Float32Array(NW),wz=new Float32Array(NW),wsc=new Float32Array(NW);
@@ -353,7 +364,7 @@ function frame(now){
  if(!dragging){yaw+=(vel+auto*idle)*dt;vel*=Math.exp(-dt*2.2)}
  if(zoomT!==null){zoom=lerp(zoom,zoomT,.15);panX=lerp(panX,0,.15);panY=lerp(panY,0,.15);if(Math.abs(zoom-zoomT)<.003){zoom=zoomT;zoomT=null}}
  cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
- CX=W/2+panX;CY=H*.44+panY;U=unit*zoom*(started?lerp(.9,1,easeOut(clamp(t/6,0,1))):.9);
+ CX=W/2+panX;CY=H*.46+panY;U=unit*zoom*(started?lerp(.9,1,easeOut(clamp(t/6,0,1))):.9);
  const spin=vel+auto*idle;
 
  g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
@@ -370,7 +381,7 @@ function frame(now){
   g.fillStyle=gr;g.beginPath();g.arc(0,0,U*1.4,0,TAU);g.fill();g.restore()}
 
  // branches: the finished tree appears from the ground up behind a rising band of light
- const RV0=TRUNK0-.25,RV1=YT+.45,rk=started?ease(clamp((t-.6)/3.3,0,1)):0,rv=lerp(RV0,RV1,rk);
+ const RV0=TRUNK0-.25,RV1=YT+.45,rk=started?ease(clamp((t-2.5)/2.8,0,1)):0,rv=lerp(RV0,RV1,rk);
  for(let i=0;i<N;i++){
   const h=typ[i]===1?(i?fTy[i]-.05:YB-.05):Math.min(fBy[i],fTy[i]),a=rk>=1?1:clamp((rv-h)/.45,0,1);
   if(a<=0||(quality<.5&&typ[i]>1)){keys[i]=-99;continue}
@@ -389,21 +400,23 @@ function frame(now){
  for(let b=0;b<NBA;b++){const k=clamp((t-3.2-(bY[b]-YB)*1.1)/1.2,0,1);
   if(!balls||k<=0){keys[A0()+b]=-99;continue}
   const yy=bY[b]+(1-easeOut(k))*.6;proj(bR[b]*Math.cos(bA[b]),yy,bR[b]*Math.sin(bA[b]));bx[b]=PX;by[b]=PY;bs[b]=PS*k;keys[A0()+b]=PZ+.015}
- // photos
- const n=photos.length,base=F0();
+ // photos: the real ones ride the tornado, then clip onto the lights
+ const n=photos.length,base=F0(),gb=base+n;
  for(let i=0;i<n;i++){
-  const p=photos[i],tin=.3+i*.09,tc=T.clip0+i*T.gap;let a,r,y,rot,flip,mul,vis=true;
-  const bob=Math.sin(now*1.1+p.ph)*.05,sway=Math.sin(now*1.3+p.ph)*.05-clamp(spin*.12,-.45,.45);
-  if(!started||t<tin)vis=false;
-  else if(t<tin+1.9){const e=easeOut((t-tin)/1.9);a=lerp(p.S.a,p.L.a,e);r=lerp(p.S.r,p.L.r,e);y=lerp(p.S.y,p.L.y,e)+bob*e;
-   rot=(1-e)*p.rd*3*Math.PI+Math.sin(now*.9+p.ph)*.25*e;flip=(1-e)*3*Math.PI+Math.sin(now*.7+p.ph)*.5*e;mul=1.3}
-  else if(t<tc){a=p.L.a;r=p.L.r;y=p.L.y+bob;rot=Math.sin(now*.9+p.ph)*.25;flip=Math.sin(now*.7+p.ph)*.5;mul=1.3}
-  else if(t<tc+T.clipDur){const e=ease((t-tc)/T.clipDur),da=((p.C.a-p.L.a)%TAU+TAU*1.5)%TAU-Math.PI;
-   a=p.L.a+da*e;r=lerp(p.L.r,p.C.r,e);y=lerp(p.L.y+bob,p.C.y,e)+Math.sin(Math.PI*e)*.25;
-   rot=lerp(Math.sin(now*.9+p.ph)*.25,sway,e);flip=lerp(Math.sin(now*.7+p.ph)*.5,0,e);mul=lerp(1.3,1,e)}
-  else{a=p.C.a;r=p.C.r;y=p.C.y;rot=sway;flip=0;mul=1}
-  if(vis){proj(r*Math.cos(a),y,r*Math.sin(a));if(PS>3.2)vis=false;else{p.x=PX;p.y=PY;p.z=PZ;p.s=PS;p.rot=rot;p.flip=flip;p.mul=mul}}
+  const p=photos[i],tc=T.clip0+i*T.gap,sway=Math.sin(now*1.3+p.ph)*.05-clamp(spin*.12,-.45,.45);let a,r,y,vis=started&&t>=p.tin;
+  if(vis){
+   if(t<tc){[a,r,y]=place(p,t,now);p.mul=.85}
+   else if(t<tc+T.clipDur){const e=ease((t-tc)/T.clipDur);const [a0,r0,y0]=place(p,t,now);const da=((p.C.a-a0)%TAU+TAU*1.5)%TAU-Math.PI;
+    a=a0+da*e;r=lerp(r0,p.C.r,e);y=lerp(y0,p.C.y,e)+Math.sin(Math.PI*e)*.2;p.rot=lerp(p.rot,sway,e);p.flip=lerp(p.flip,0,e);p.mul=lerp(.85,1,e)}
+   else{a=p.C.a;r=p.C.r;y=p.C.y;p.rot=sway;p.flip=0;p.mul=1}
+   proj(r*Math.cos(a),y,r*Math.sin(a));if(PS>3.2)vis=false;else{p.x=PX;p.y=PY;p.z=PZ;p.s=PS}}
   keys[base+i]=vis?p.z+.04:-99;p.vis=vis;
+ }
+ // the copies: they spin with the tornado and turn into sparkles as the light rises past them
+ for(let j=0;j<ghosts.length;j++){const c=ghosts[j];let vis=started&&t>=c.tin&&t<c.out+.8;
+  if(vis){const [a,r,y]=place(c,t,now),e=clamp((t-c.out)/.8,0,1);c.fade=e;c.mul=.85*(1-e*.85);
+   proj(r*(1+e*.15)*Math.cos(a),y+e*.1,r*(1+e*.15)*Math.sin(a));if(PS>3.2)vis=false;else{c.x=PX;c.y=PY;c.z=PZ;c.s=PS}}
+  keys[gb+j]=vis?c.z+.04:-99;
  }
 
  // depth sort, then draw back to front
@@ -440,11 +453,13 @@ function frame(now){
    const b=id-A0(),front=clamp((z+.85)/1.7,0,1),s=.075*U*bs[b];
    g.globalAlpha=la=.45+.55*front;g.drawImage(BALL[bC[b]%BALL.length],bx[b]-s/2,by[b]-s/2,s,s);
   }else{
-   const p=photos[id-base],w=cardW*p.s*p.mul,h=w*CH/CW,fx=Math.cos(p.flip);
-   g.globalAlpha=la=p.z<-.05?.55:1;
+   const gh=id>=gb,p=gh?ghosts[id-gb]:photos[id-base],cd=gh?photos[p.pi].card:p.card,w=cardW*p.s*p.mul,h=w*CH/CW,fx=Math.cos(p.flip);
+   g.globalAlpha=la=(p.z<-.05?.6:1)*(gh?1-p.fade:1);
    g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.scale(Math.max(.05,Math.abs(fx)),1);
-   g.drawImage(fx<0?BACK:p.card,-w/2,-w*6/CW,w,h);g.restore();
-   p.hit={x:p.x,y:p.y,w,h,rot:p.rot,z:p.z};
+   g.drawImage(fx<0?BACK:cd,-w/2,-w*6/CW,w,h);g.restore();
+   if(gh&&p.fade>0){const gs=cardW*p.s*(1.4+p.fade);g.globalCompositeOperation='lighter';g.globalAlpha=Math.sin(Math.PI*p.fade)*.9;
+    g.drawImage(GLINT,p.x-gs/2,p.y+h*.4-gs/2,gs,gs);g.globalCompositeOperation='source-over';la=-1}
+   if(!gh)p.hit={x:p.x,y:p.y,w,h,rot:p.rot,z:p.z};
   }
  }
  g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
@@ -526,7 +541,7 @@ function up(e){
 }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();lastUser=performance.now()/1000;zoomT=null;zoomAt(clamp(zoom*Math.exp(-e.deltaY*.0015),.75,3.2),e.clientX,e.clientY);clampPan()},{passive:false});
-function zoomAt(z,mx,my){const ox=W/2,oy=H*.44;panX=mx-ox-(mx-ox-panX)*z/zoom;panY=my-oy-(my-oy-panY)*z/zoom;zoom=z}
+function zoomAt(z,mx,my){const ox=W/2,oy=H*.46;panX=mx-ox-(mx-ox-panX)*z/zoom;panY=my-oy-(my-oy-panY)*z/zoom;zoom=z}
 function clampPan(){const lx=W*.5*zoom,ly=H*.5*zoom;panX=clamp(panX,-lx,lx);panY=clamp(panY,-ly,ly);if(zoom<=1.02){panX*=.9;panY*=.9}}
 function tap(x,y){
  let best=-1,bz=-9;
@@ -595,7 +610,7 @@ function words(el,text,letters){el.textContent='';let k=0;const zh=/[\u3400-\u9f
   if(zh)parts=parts.reduce((a,c)=>{if(a.length&&/[，。！？、；：”’）》…,.!?]/.test(c))a[a.length-1]+=c;else a.push(c);return a},[]);
   for(const p of parts){if(/^\s+$/.test(p)){el.appendChild(document.createTextNode(p));continue}if(!p)continue;
    const s=document.createElement('span');s.className='w';s.textContent=p;s.style.setProperty('--d',(k++*(letters?.07:zh?.05:.09)).toFixed(2)+'s');el.appendChild(s)}})}
-function setLang(l){lang=l==='zh'?'zh':'en';document.documentElement.lang=lang==='zh'?'zh-CN':'en';const X=TEXT[lang];
+function setLang(l){lang='zh';document.documentElement.lang=lang==='zh'?'zh-CN':'en';const X=TEXT[lang];
  $('introText').textContent=X.intro;$('open').textContent=X.open;words($('m'),msgText(),false)}
 function msgText(){return message===null?TEXT[lang].msg:message}
 function applyLook(h){setLang(h.lang);message=(h.msg||'').trim();setLang(h.lang);pal=PAL[h.pal]?h.pal:'colour';balls=false;setPal()}
