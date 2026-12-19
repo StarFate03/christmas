@@ -86,7 +86,7 @@ ol.steps li p{margin:0 0 8px}
 
 <section>
   <h2><span><span class="n">3</span>Look</span></h2>
-  <div class="row"><span>Lights</span><div class="seg" id="pal"><button data-v="warm">Warm</button><button data-v="gold">Gold</button><button data-v="colour">Colour</button><button data-v="ice">Ice</button></div></div>
+  <div class="row"><span>Lights</span><div class="seg" id="pal"><button data-v="colour">Colourful</button><button data-v="warm">Warm</button><button data-v="gold">Gold</button><button data-v="ice">Ice</button></div></div>
   <div class="row"><span>Baubles</span><div class="seg" id="ba"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
 </section>
 
@@ -127,7 +127,7 @@ const $=id=>document.getElementById(id);
 const DEF={en:'Wishing you a calm, warm Christmas and a new year full of small, bright moments. Thank you for being part of mine.',
  zh:'愿你的圣诞温暖又安静，新的一年里，都是闪闪发光的小日子。谢谢你出现在我的生活里。'};
 const MAX=15,SIDE=1600,Q=.84;
-let S={lang:'en',pal:'warm',ba:'1'},photos=[],edited=false,busy=false;
+let S={lang:'en',pal:'colour',ba:'1'},photos=[],edited=false,busy=false;
 
 /* where to upload: worked out from the site address */
 const host=location.hostname,owner=/github\.io$/.test(host)?host.split('.')[0]:'StarFate03';
