@@ -422,9 +422,12 @@ function frame(now){
   keys[base+i]=vis?p.z+.04:-99;p.vis=vis;
  }
  // the copies: they spin with the tornado and turn into sparkles as the light rises past them
- for(let j=0;j<ghosts.length;j++){const c=ghosts[j];let vis=started&&t>=c.tin&&t<c.out+.8;
-  if(vis){const [a,r,y]=place(c,t,now),e=clamp((t-c.out)/.8,0,1);c.fade=e;c.mul=.85*c.sz*(1-e*.85);
-   proj(r*(1+e*.15)*Math.cos(a),y+e*.1,r*(1+e*.15)*Math.sin(a));if(PS>3.2)vis=false;else{c.x=PX;c.y=PY;c.z=PZ;c.s=PS}}
+ for(let j=0;j<ghosts.length;j++){const c=ghosts[j];let vis=started&&t>=c.tin&&t<c.out+.9;
+  if(vis){const [a,r,y]=place(c,t,now),e=clamp((t-c.out)/.9,0,1),k=e*e*e;
+   // pulled in like a magnet: slow at first, then faster and faster into the tree
+   c.al=1-clamp((e-.78)/.22,0,1);c.gl=e>.7?Math.sin(Math.PI*(e-.7)/.3):0;c.mul=.85*c.sz*(1-.8*k);
+   const rr=lerp(r,env(y)*.22,k),aa=a+c.dir*k*2.4;
+   proj(rr*Math.cos(aa),y-.06*k,rr*Math.sin(aa));if(PS>3.2)vis=false;else{c.x=PX;c.y=PY;c.z=PZ;c.s=PS}}
   keys[gb+j]=vis?c.z+.04:-99;
  }
 
@@ -463,10 +466,10 @@ function frame(now){
    g.globalAlpha=la=.45+.55*front;g.drawImage(BALL[bC[b]%BALL.length],bx[b]-s/2,by[b]-s/2,s,s);
   }else{
    const gh=id>=gb,p=gh?ghosts[id-gb]:photos[id-base],cd=gh?photos[p.pi].card:p.card,w=cardW*p.s*p.mul,h=w*CH/CW,fx=Math.cos(p.flip);
-   g.globalAlpha=la=(p.z<-.05?.6:1)*(gh?1-p.fade:1)*(p.ap??1);
+   g.globalAlpha=la=(p.z<-.05?.6:1)*(gh?p.al:1)*(p.ap??1);
    g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.scale(Math.max(.05,Math.abs(fx)),1);
    g.drawImage(fx<0?BACK:cd,-w/2,-w*6/CW,w,h);g.restore();
-   if(gh&&p.fade>0){const gs=cardW*p.s*(1.4+p.fade);g.globalCompositeOperation='lighter';g.globalAlpha=Math.sin(Math.PI*p.fade)*.9;
+   if(gh&&p.gl>0){const gs=cardW*p.s*.9;g.globalCompositeOperation='lighter';g.globalAlpha=p.gl*.85;
     g.drawImage(GLINT,p.x-gs/2,p.y+h*.4-gs/2,gs,gs);g.globalCompositeOperation='source-over';la=-1}
    if(!gh)p.hit={x:p.x,y:p.y,w,h,rot:p.rot,z:p.z};
   }
