@@ -297,13 +297,14 @@ function makePhotos(list){
  ghosts.forEach(c=>c.out=2.8+c.u*2.4+r()*.25);
  alloc();
 }
-function card(k,K,r){const u=(k+.5)/K,ph=k*2.39996;return{u,ph,tin:.05+k/K*.6,rd:r()<.5?-1:1,sA:ph+(r()-.5)*2,sR:2.6+r()*.7,sY:(r()*2-1)*2.4}}
+function card(k,K,r){const u=clamp((k+.5)/K+(r()-.5)*1.6/K,.02,.98),ph=r()*TAU;return{u,ph,spd:.78+r()*.5,ro:(r()-.5)*.3,bf:.7+r()*1.4,bA:.04+r()*.1,tin:.05+r()*.6,rd:r()<.5?-1:1,sA:ph+(r()-.5)*2,sR:2.6+r()*.7,sY:(r()*2-1)*2.4}}
 /* where a card is inside the spinning tornado: narrow at the bottom, wide at the top, slowly becoming the tree's shape */
 let TA,TR,TY;
-function torn(c,t){const spin=6.3*t,m=ease(clamp((t-2.2)/2.4,0,1));
- const y=lerp(TRUNK0+.25,YT+.1,c.u)+.08*Math.sin(t*1.2+c.ph*3),a=c.ph+spin*(1.1-.2*c.u);
+const omega=c=>6.3*c.spd*(1.1-.2*c.u);
+function torn(c,t){const m=ease(clamp((t-2.2)/2.4,0,1));
+ const y=lerp(TRUNK0+.25,YT+.1,c.u)+c.bA*Math.sin(t*c.bf+c.ph*3),a=c.ph+omega(c)*t;
  const col=(.8+.14*Math.sin(Math.PI*c.u))*(1+.07*Math.sin(3*a+t*2));
- TR=lerp(col,env(y)*1.1+.16,m);TY=y;TA=a}
+ TR=lerp(col+c.ro,env(y)*1.1+.16+c.ro*.3,m);TY=y;TA=a}
 function place(c,t,now){
  torn(c,t);let a=TA,r=TR,y=TY;
  c.rot=Math.sin(now*3.2+c.ph)*.35;c.flip=Math.sin(now*2.4+c.ph)*.8;c.ap=1;
@@ -408,8 +409,10 @@ function frame(now){
   const p=photos[i],tc=T.clip0+i*T.gap,sway=Math.sin(now*1.3+p.ph)*.05-clamp(spin*.12,-.45,.45);let a,r,y,vis=started&&t>=p.tin;
   if(vis){
    if(t<tc){[a,r,y]=place(p,t,now);p.mul=.85}
-   else if(t<tc+T.clipDur){const e=ease((t-tc)/T.clipDur);const [a0,r0,y0]=place(p,t,now);p.ap=1;const da=((p.C.a-a0)%TAU+TAU*1.5)%TAU-Math.PI;
-    a=a0+da*e;r=lerp(r0,p.C.r,e);y=lerp(y0,p.C.y,e)+Math.sin(Math.PI*e)*.2;p.rot=lerp(p.rot,sway,e);p.flip=lerp(p.flip,0,e);p.mul=lerp(.85,1,e)}
+   else if(t<tc+T.clipDur){const D=T.clipDur,e=(t-tc)/D,w=omega(p);torn(p,tc);const a0=TA,r0=TR,y0=TY;
+    const aT=p.C.a+TAU*Math.ceil((a0+w*D*.45-p.C.a)/TAU),h00=2*e*e*e-3*e*e+1,h10=e*e*e-2*e*e+e,h01=-2*e*e*e+3*e*e,se=ease(e);
+    a=h00*a0+h10*D*w+h01*aT;r=lerp(r0,p.C.r,se);y=lerp(y0,p.C.y,se)+Math.sin(Math.PI*e)*.15;p.ap=1;
+    p.rot=lerp(Math.sin(now*3.2+p.ph)*.35,sway,se);p.flip=lerp(Math.sin(now*2.4+p.ph)*.8,0,se);p.mul=lerp(.85,1,se)}
    else{a=p.C.a;r=p.C.r;y=p.C.y;p.rot=sway;p.flip=0;p.mul=1;p.ap=1}
    proj(r*Math.cos(a),y,r*Math.sin(a));if(PS>3.2)vis=false;else{p.x=PX;p.y=PY;p.z=PZ;p.s=PS}}
   keys[base+i]=vis?p.z+.04:-99;p.vis=vis;
