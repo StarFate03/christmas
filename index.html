@@ -294,20 +294,20 @@ function makePhotos(list){
   return{src:p.src,url:p.url,card:cardOf(p.src),C:{a:wA[wi],r:wR[wi]+.045,y:wY[wi]},...card(k,K,r),hit:null};
  });
  ghosts=[];for(let k=0;k<K;k++)if(!real.has(k))ghosts.push({pi:k%n,...card(k,K,r),out:0});
- ghosts.forEach(c=>c.out=3.3+c.u*2.5+r()*.3);
+ ghosts.forEach(c=>c.out=2.8+c.u*2.4+r()*.25);
  alloc();
 }
-function card(k,K,r){const u=(k+.5)/K,ph=k*2.39996;return{u,ph,tin:.1+k/K*1,rd:r()<.5?-1:1,sA:ph+(r()-.5)*2,sR:2.6+r()*.7,sY:(r()*2-1)*2.4}}
+function card(k,K,r){const u=(k+.5)/K,ph=k*2.39996;return{u,ph,tin:.05+k/K*.6,rd:r()<.5?-1:1,sA:ph+(r()-.5)*2,sR:2.6+r()*.7,sY:(r()*2-1)*2.4}}
 /* where a card is inside the spinning tornado: narrow at the bottom, wide at the top, slowly becoming the tree's shape */
 let TA,TR,TY;
-function torn(c,t){const tt=Math.min(t,8),spin=2.8*tt-.16*tt*tt+(t>8?.24*(t-8):0),m=ease(clamp((t-2.6)/2.6,0,1));
+function torn(c,t){const spin=6.3*t,m=ease(clamp((t-2.2)/2.4,0,1));
  const y=lerp(TRUNK0+.25,YT+.1,c.u)+.08*Math.sin(t*1.2+c.ph*3),a=c.ph+spin*(1.1-.2*c.u);
  const col=(.8+.14*Math.sin(Math.PI*c.u))*(1+.07*Math.sin(3*a+t*2));
  TR=lerp(col,env(y)*1.1+.16,m);TY=y;TA=a}
 function place(c,t,now){
  torn(c,t);let a=TA,r=TR,y=TY;
- if(t<c.tin+1.4){const e=easeOut(clamp((t-c.tin)/1.4,0,1));a=lerp(c.sA,a,e);r=lerp(c.sR,r,e);y=lerp(c.sY,y,e);c.rot=(1-e)*c.rd*2.5*Math.PI+Math.sin(now*1.4+c.ph)*.3*e;c.flip=(1-e)*2*Math.PI+Math.sin(now+c.ph)*.7*e}
- else{c.rot=Math.sin(now*1.4+c.ph)*.3;c.flip=Math.sin(now+c.ph)*.7}
+ c.rot=Math.sin(now*3.2+c.ph)*.35;c.flip=Math.sin(now*2.4+c.ph)*.8;c.ap=1;
+ if(t<c.tin+.6){const e=easeOut(clamp((t-c.tin)/.6,0,1));r*=lerp(2,1,e);y+=(1-e)*c.sY*.25;c.rot+=(1-e)*c.rd*Math.PI;c.ap=e}
  return[a,r,y]}
 function samplePhotos(){
  const list=[];for(let i=0;i<count;i++){const c=sceneCanvas(i);list.push({src:c,url:c.toDataURL('image/jpeg',.86)})}
@@ -322,7 +322,7 @@ async function blobsToPhotos(blobs){
 let t0=0,started=false,T={},shown={};
 function plan(){
  const n=photos.length,gap=Math.min(.32,3.4/n);
- T={wire0:5.8,wire1:8.4,clip0:6.7,gap,clipDur:1.4};
+ T={wire0:2.6,wire1:5.2,clip0:5.1,gap,clipDur:1.3};
  T.star0=T.clip0+(n-1)*gap+T.clipDur-.3;T.star1=T.star0+1.1;T.title=T.star1+.3;T.msg=T.title+1.8;T.hint=T.msg+2.8;
 }
 function restart(){
@@ -382,7 +382,7 @@ function frame(now){
   g.fillStyle=gr;g.beginPath();g.arc(0,0,U*1.4,0,TAU);g.fill();g.restore()}
 
  // branches: the finished tree appears from the ground up behind a rising band of light
- const RV0=TRUNK0-.25,RV1=YT+.45,rk=started?ease(clamp((t-3.1)/2.8,0,1)):0,rv=lerp(RV0,RV1,rk);
+ const RV0=TRUNK0-.25,RV1=YT+.45,rk=started?ease(clamp((t-2.6)/2.6,0,1)):0,rv=lerp(RV0,RV1,rk);
  for(let i=0;i<N;i++){
   const h=typ[i]===1?(i?fTy[i]-.05:YB-.05):Math.min(fBy[i],fTy[i]),a=rk>=1?1:clamp((rv-h)/.45,0,1);
   if(a<=0||(quality<.5&&typ[i]>1)){keys[i]=-99;continue}
@@ -395,8 +395,9 @@ function frame(now){
  // wire, bulbs
  const wp=started?ease(clamp((t-T.wire0)/(T.wire1-T.wire0),0,1)):0;
  for(let i=0;i<NW;i++){proj(wR[i]*Math.cos(wA[i]),wY[i],wR[i]*Math.sin(wA[i]));wx[i]=PX;wyy[i]=PY;wz[i]=PZ;wsc[i]=PS}
- for(let i=0;i<NW-1;i++)keys[N+i]=wS[i]<wp?(wz[i]+wz[i+1])/2+.01:-99;
- for(let b=0;b<NB;b++){const i=b*BSTEP;keys[W0()+b]=wS[i]<wp?wz[i]+.02:-99}
+ const lit=i=>rk>=1||wY[i]<rv-.08;
+ for(let i=0;i<NW-1;i++)keys[N+i]=lit(i)?(wz[i]+wz[i+1])/2+.01:-99;
+ for(let b=0;b<NB;b++){const i=b*BSTEP;keys[W0()+b]=lit(i)?wz[i]+.02:-99}
  // baubles
  for(let b=0;b<NBA;b++){const k=clamp((t-3.2-(bY[b]-YB)*1.1)/1.2,0,1);
   if(!balls||k<=0){keys[A0()+b]=-99;continue}
@@ -407,9 +408,9 @@ function frame(now){
   const p=photos[i],tc=T.clip0+i*T.gap,sway=Math.sin(now*1.3+p.ph)*.05-clamp(spin*.12,-.45,.45);let a,r,y,vis=started&&t>=p.tin;
   if(vis){
    if(t<tc){[a,r,y]=place(p,t,now);p.mul=.85}
-   else if(t<tc+T.clipDur){const e=ease((t-tc)/T.clipDur);const [a0,r0,y0]=place(p,t,now);const da=((p.C.a-a0)%TAU+TAU*1.5)%TAU-Math.PI;
+   else if(t<tc+T.clipDur){const e=ease((t-tc)/T.clipDur);const [a0,r0,y0]=place(p,t,now);p.ap=1;const da=((p.C.a-a0)%TAU+TAU*1.5)%TAU-Math.PI;
     a=a0+da*e;r=lerp(r0,p.C.r,e);y=lerp(y0,p.C.y,e)+Math.sin(Math.PI*e)*.2;p.rot=lerp(p.rot,sway,e);p.flip=lerp(p.flip,0,e);p.mul=lerp(.85,1,e)}
-   else{a=p.C.a;r=p.C.r;y=p.C.y;p.rot=sway;p.flip=0;p.mul=1}
+   else{a=p.C.a;r=p.C.r;y=p.C.y;p.rot=sway;p.flip=0;p.mul=1;p.ap=1}
    proj(r*Math.cos(a),y,r*Math.sin(a));if(PS>3.2)vis=false;else{p.x=PX;p.y=PY;p.z=PZ;p.s=PS}}
   keys[base+i]=vis?p.z+.04:-99;p.vis=vis;
  }
@@ -444,7 +445,7 @@ function frame(now){
    const i=id-N,front=clamp((z+.85)/1.7,0,1);g.globalAlpha=la=.3+.55*front;g.strokeStyle='#3b2f22';g.lineWidth=Math.max(.8,1.1*zoom*wsc[i]);
    g.beginPath();g.moveTo(wx[i],wyy[i]);g.lineTo(wx[i+1],wyy[i+1]);g.stroke();
   }else if(id<A0()){
-   const b=id-W0(),i=b*BSTEP,on=clamp((wp-wS[i])*25,0,1),front=clamp((z+.85)/1.7,0,1);
+   const b=id-W0(),i=b*BSTEP,on=rk>=1?1:clamp((rv-.08-wY[i])*5,0,1),front=clamp((z+.85)/1.7,0,1);
    const tw=.75+.25*Math.sin(now*1.7+b*2.3),ci=b%nb,s=wsc[i]*U;
    g.globalCompositeOperation='lighter';g.globalAlpha=on*tw*(.3+.7*front);
    const gs=s*.26;g.drawImage(GLOW[ci],wx[i]-gs/2,wyy[i]-gs/2,gs,gs);
@@ -455,7 +456,7 @@ function frame(now){
    g.globalAlpha=la=.45+.55*front;g.drawImage(BALL[bC[b]%BALL.length],bx[b]-s/2,by[b]-s/2,s,s);
   }else{
    const gh=id>=gb,p=gh?ghosts[id-gb]:photos[id-base],cd=gh?photos[p.pi].card:p.card,w=cardW*p.s*p.mul,h=w*CH/CW,fx=Math.cos(p.flip);
-   g.globalAlpha=la=(p.z<-.05?.6:1)*(gh?1-p.fade:1);
+   g.globalAlpha=la=(p.z<-.05?.6:1)*(gh?1-p.fade:1)*(p.ap??1);
    g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.scale(Math.max(.05,Math.abs(fx)),1);
    g.drawImage(fx<0?BACK:cd,-w/2,-w*6/CW,w,h);g.restore();
    if(gh&&p.fade>0){const gs=cardW*p.s*(1.4+p.fade);g.globalCompositeOperation='lighter';g.globalAlpha=Math.sin(Math.PI*p.fade)*.9;
@@ -487,20 +488,25 @@ function frame(now){
   // a soft flash when it lands
   if(t>T.star1){const f=clamp((t-T.star1)/1.6,0,1);if(f<1){const R=s*(2+f*7);gr=g.createRadialGradient(x,y,0,x,y,R);
    gr.addColorStop(0,`rgba(255,246,216,${(1-f)*.5})`);gr.addColorStop(1,'rgba(255,217,138,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,TAU);g.fill()}}
-  // the star itself, turning slowly with the tree
+  // a solid 3D star: two faceted pyramids back to back, turning with the tree
   g.globalCompositeOperation='source-over';g.globalAlpha=k;
-  const turn=Math.cos(yaw*.5+.6),sx=Math.sign(turn||1)*Math.max(.22,Math.abs(turn));
-  g.save();g.translate(x,y);g.scale(sx,1);
-  g.fillStyle='#8c6a2c';g.fillRect(-s*.06,s*.35,s*.12,s*.3);
-  const P=[],Q=[];for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5;P.push([Math.cos(a)*s,Math.sin(a)*s]);const b=a+Math.PI/5;Q.push([Math.cos(b)*s*.45,Math.sin(b)*s*.45])}
-  const LA=-2.3*Math.sign(sx);
-  for(let i=0;i<5;i++)for(const side of[0,1]){
-   const A=P[i],B=side?Q[i]:Q[(i+4)%5],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,fa=Math.atan2(my,mx)+(side?.5:-.5);
-   const l=.5+.5*Math.cos(fa-LA);
-   g.fillStyle=`rgb(${120+135*l|0},${78+150*l|0},${20+120*l*l|0})`;
-   g.beginPath();g.moveTo(0,0);g.lineTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.closePath();g.fill();
-   g.strokeStyle=`rgba(255,236,180,${.15+.35*l})`;g.lineWidth=Math.max(.5,s*.02);g.stroke()}
+  const ph3=yaw+.35+Math.sin(now*.5)*.25,cs=Math.cos(ph3),sn=Math.sin(ph3),dep=s*.34,V=[],F=[];
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?s*.44:s;V.push([Math.cos(a)*rr,Math.sin(a)*rr,0])}
+  V.push([0,0,dep],[0,0,-dep]);
+  const R3=v=>[v[0]*cs+v[2]*sn,v[1],-v[0]*sn+v[2]*cs],W3=V.map(R3);
+  for(let i=0;i<10;i++){const j=(i+1)%10;F.push([10,i,j],[11,j,i])}
+  const L3=[-.45,-.6,.66];
+  const tris=F.map(f=>{const [A,B,C]=f.map(q=>W3[q]),u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[C[0]-A[0],C[1]-A[1],C[2]-A[2]];
+   let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+   return{A,B,C,nz,z:(A[2]+B[2]+C[2])/3,d:Math.max(0,nx*L3[0]+ny*L3[1]+nz*L3[2]),sp:Math.pow(Math.max(0,nx*L3[0]+ny*L3[1]+(nz+1)*L3[2]/1.4),18)}}).filter(q=>q.nz>0).sort((a,b)=>a.z-b.z);
+  g.save();g.translate(x,y);
+  g.fillStyle='#7a5a24';g.fillRect(-s*.06,s*.4,s*.12,s*.28);
+  for(const q of tris){const l=.28+.8*q.d,sp=q.sp;
+   g.fillStyle=`rgb(${Math.min(255,212*l+255*sp)|0},${Math.min(255,158*l+240*sp)|0},${Math.min(255,52*l+200*sp)|0})`;
+   g.beginPath();g.moveTo(q.A[0],q.A[1]);g.lineTo(q.B[0],q.B[1]);g.lineTo(q.C[0],q.C[1]);g.closePath();g.fill();
+   g.strokeStyle=`rgba(255,240,200,${.12+.3*q.d})`;g.lineWidth=Math.max(.4,s*.012);g.stroke()}
   g.restore();
+  const sx=1;
   // a small sparkle on the gold and two faint light rays
   g.globalCompositeOperation='lighter';
   const sp=(.5+.5*Math.sin(now*2.1))*k,rx=x-s*.25*sx,ry=y-s*.35;
