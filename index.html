@@ -228,7 +228,7 @@ let quality=1,perf=[0,0],N,fBa,fBr,fBy,fTa,fTr,fTy,fW,fS,fV,fF,fD,fQ,fK,fCa,fSa,
 function buildTree(){
  const r=mulberry(42),F=[];
  const add=(ba,br,by,ta,tr,ty,w,sh,d,ty_=0)=>F.push([ba,br,by,ta,tr,ty,w,sh,d,ty_]);
- add(0,0,TRUNK0-.02,0,0,YT*.45,.15,1,.8,1);
+ add(0,0,TRUNK0-.02,0,0,YB+.75,.15,1,2.7,1);
  for(let i=0;i<70;i++){const t=Math.pow(r(),1.3)*.9,y=YB+t*(YT-YB),a=r()*TAU,l=env(y)*(.35+.35*r());
   add(a,.02,y+.04,a+(r()-.5)*.4,l,y-.12*l,.45*l+.05,.32+.15*r(),1.1+t*2.6+r()*.3,3)}
  const LV=18;
@@ -242,7 +242,7 @@ function buildTree(){
  N=F.length;const A=()=>new Float32Array(N);
  fBa=A();fBr=A();fBy=A();fTa=A();fTr=A();fTy=A();fW=A();fS=A();fD=A();fQ=A();fK=A();fCa=A();fSa=A();fV=new Uint8Array(N);fF=new Uint8Array(N);typ=new Uint8Array(N);
  F.forEach((f,i)=>{[fBa[i],fBr[i],fBy[i],fTa[i],fTr[i],fTy[i],fW[i],fS[i],fD[i],typ[i]]=f;fV[i]=r()*FV|0;fF[i]=r()<.5;
-  fQ[i]=1.2+r()*1.6;fK[i]=(r()*2-1)*2;const m=(f[0]+f[3])/2;fCa[i]=Math.cos(m);fSa[i]=Math.sin(m)});
+  fQ[i]=1.1+r()*.7;fK[i]=(r()*2-1)*1.2;const m=(f[0]+f[3])/2;fCa[i]=Math.cos(m);fSa[i]=Math.sin(m)});
  fbx=A();fby=A();ftx=A();fty=A();fsc=A();fal=A();
 }
 /* baubles */
@@ -372,8 +372,10 @@ function frame(now){
  const built=t>7.3;
  for(let i=0;i<N;i++){
   let th=0,m=1,dy=0,ro=0,al=1;
-  if(!built){const k=clamp((t-fD[i])/2.2,0,1),e=ease(k);th=-(1-e)*2.2*Math.PI+(1-e)*Math.max(t,0)*.15;m=lerp(fQ[i],1,e);ro=(1-e)*1.2;dy=(1-e)*fK[i];
-   al=t<0?0:Math.min(1,t/1.2)*(.1+.9*e)}
+  if(typ[i]===1){const k=clamp((t-fD[i])/3,0,1),e=easeOut(k);proj(0,TRUNK0-.02,0);fbx[i]=PX;fby[i]=PY;proj(0,lerp(TRUNK0,fTy[i],e),0);ftx[i]=PX;fty[i]=PY;
+   fsc[i]=PS;fal[i]=Math.min(1,k*2.5);keys[i]=k>0?0:-99;continue}
+  if(!built){const k=clamp((t-fD[i])/2.2,0,1),e=ease(k);th=-(1-e)*2*Math.PI+(1-e)*Math.max(t,0)*.15;m=lerp(fQ[i],1,e);ro=(1-e)*.6;dy=(1-e)*fK[i];
+   al=t<0?0:Math.min(1,t/1.2)*e*e}
   let a=fBa[i]+th,rr=fBr[i]*m+ro;proj(rr*Math.cos(a),fBy[i]+dy,rr*Math.sin(a));fbx[i]=PX;fby[i]=PY;const z1=PZ,s1=PS;
   a=fTa[i]+th;rr=fTr[i]*m+ro;proj(rr*Math.cos(a),fTy[i]+dy,rr*Math.sin(a));ftx[i]=PX;fty[i]=PY;
   fsc[i]=(s1+PS)/2;fal[i]=al;keys[i]=typ[i]===1?0:quality<.5&&typ[i]>1?-99:(z1+PZ)/2;
@@ -449,19 +451,38 @@ function frame(now){
 
  // star
  if(started&&t>T.star0){
-  const k=clamp((t-T.star0)/(T.star1-T.star0),0,1),e=easeBack(k);
-  proj(0,lerp(3,YT+.1,e),0);const s=.13*U*PS,x=PX,y=PY;
-  if(t>T.star1){const f=clamp((t-T.star1)/1.4,0,1);
-   g.globalCompositeOperation='lighter';g.globalAlpha=(1-f)*.8;
-   const R=s*(2+f*9),gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'#fff6d8');gr.addColorStop(.3,'#ffd98a55');gr.addColorStop(1,'#ffd98a00');
-   g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,TAU);g.fill()}
-  g.globalCompositeOperation='lighter';g.globalAlpha=k*(.55+.15*Math.sin(now*1.6));
-  const gs=s*5;g.drawImage(GLINT,x-gs/2,y-gs/2,gs,gs);
+  const k=clamp((t-T.star0)/(T.star1-T.star0),0,1),e=easeOut(k);
+  proj(0,lerp(2.6,YT+.04,e),0);const s=.135*U*PS,x=PX,y=PY;
+  const tw=.85+.15*Math.sin(now*1.3)*Math.sin(now*.71+1);
+  // warm light around it
+  g.globalCompositeOperation='lighter';
+  let gr=g.createRadialGradient(x,y,0,x,y,s*4.5);gr.addColorStop(0,`rgba(255,226,160,${.42*k*tw})`);gr.addColorStop(.35,`rgba(255,190,90,${.14*k})`);gr.addColorStop(1,'rgba(255,190,90,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,s*4.5,0,TAU);g.fill();
+  // a soft flash when it lands
+  if(t>T.star1){const f=clamp((t-T.star1)/1.6,0,1);if(f<1){const R=s*(2+f*7);gr=g.createRadialGradient(x,y,0,x,y,R);
+   gr.addColorStop(0,`rgba(255,246,216,${(1-f)*.5})`);gr.addColorStop(1,'rgba(255,217,138,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,TAU);g.fill()}}
+  // the star itself, turning slowly with the tree
   g.globalCompositeOperation='source-over';g.globalAlpha=k;
-  g.save();g.translate(x,y);g.rotate(Math.sin(now*.6)*.06);
-  g.beginPath();for(let i=0;i<10;i++){const rr=i%2?s*.42:s,an=-Math.PI/2+i*Math.PI/5;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.closePath();
-  const gr=g.createLinearGradient(0,-s,0,s);gr.addColorStop(0,'#fff8de');gr.addColorStop(.5,'#ffd56b');gr.addColorStop(1,'#e8a23a');
-  g.fillStyle=gr;g.fill();g.restore();
+  const turn=Math.cos(yaw*.5+.6),sx=Math.sign(turn||1)*Math.max(.22,Math.abs(turn));
+  g.save();g.translate(x,y);g.scale(sx,1);
+  g.fillStyle='#8c6a2c';g.fillRect(-s*.06,s*.35,s*.12,s*.3);
+  const P=[],Q=[];for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5;P.push([Math.cos(a)*s,Math.sin(a)*s]);const b=a+Math.PI/5;Q.push([Math.cos(b)*s*.45,Math.sin(b)*s*.45])}
+  const LA=-2.3*Math.sign(sx);
+  for(let i=0;i<5;i++)for(const side of[0,1]){
+   const A=P[i],B=side?Q[i]:Q[(i+4)%5],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,fa=Math.atan2(my,mx)+(side?.5:-.5);
+   const l=.5+.5*Math.cos(fa-LA);
+   g.fillStyle=`rgb(${120+135*l|0},${78+150*l|0},${20+120*l*l|0})`;
+   g.beginPath();g.moveTo(0,0);g.lineTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.closePath();g.fill();
+   g.strokeStyle=`rgba(255,236,180,${.15+.35*l})`;g.lineWidth=Math.max(.5,s*.02);g.stroke()}
+  g.restore();
+  // a small sparkle on the gold and two faint light rays
+  g.globalCompositeOperation='lighter';
+  const sp=(.5+.5*Math.sin(now*2.1))*k,rx=x-s*.25*sx,ry=y-s*.35;
+  g.globalAlpha=sp*.9;const gs=s*.9;g.drawImage(GLINT,rx-gs/2,ry-gs/2,gs,gs);
+  for(const [L,a] of[[s*2.8,0]]){const gx=g.createLinearGradient(x-L,y,x+L,y);
+   gx.addColorStop(0,'rgba(255,230,170,0)');gx.addColorStop(.5,`rgba(255,240,200,${.35*k*tw})`);gx.addColorStop(1,'rgba(255,230,170,0)');
+   g.save();g.translate(x,y);g.rotate(a+Math.sin(now*.2)*.05);g.translate(-x,-y);g.globalAlpha=1;g.fillStyle=gx;g.fillRect(x-L,y-s*.025,L*2,s*.05);g.restore()}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
  }
 
  for(const f of flakes){if(!f.f)continue;const s=6+f.s*10;g.globalAlpha=.1+f.s*.12;g.drawImage(FLAKE,f.x*W-s,f.y*H-s,s*2,s*2)}
