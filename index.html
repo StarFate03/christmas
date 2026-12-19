@@ -108,7 +108,6 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   <p>Only here to help you decide. The links you send won't show this.</p>
   <div class="row"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">English</button><button data-v="zh">中文</button></div></div>
   <div class="row"><span>Lights</span><div class="seg" data-k="pal"><button data-v="colour">Colourful</button><button data-v="warm">Warm</button><button data-v="gold">Gold</button><button data-v="ice">Ice</button></div></div>
-  <div class="row"><span>Baubles</span><div class="seg" data-k="balls"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="row"><span>Sample photos</span><div class="seg" data-k="count"><button data-v="6">6</button><button data-v="9">9</button><button data-v="12">12</button><button data-v="15">15</button></div></div>
   <label class="btn wide">Try it with my own photos<input type="file" id="pick" accept="image/*" multiple hidden></label>
   <small>Pick 6 to 15. They stay on this device and are not uploaded.</small>
@@ -148,7 +147,7 @@ const PAL={warm:['#ffd7a0','#ffc978','#ffe6c0','#ffbf6b'],gold:['#ffcf5a','#ffb3
  colour:['#ff2a2a','#ffc21a','#1e9bff','#ff6a00','#c23cff','#19d46b','#ff3fa0'],ice:['#bfe8ff','#e8f7ff','#93ceff','#d6f0ff']};
 const BALLS={warm:[[176,20,40],[214,160,62],[236,224,196]],gold:[[214,160,62],[236,224,196],[150,24,38]],
  colour:[[190,26,46],[34,86,170],[214,160,62],[226,226,232]],ice:[[200,214,232],[110,150,210],[236,236,244]]};
-let lang=HASH==='zh'?'zh':'en', pal='colour', balls=true, count=9, message=null;
+let lang=HASH==='zh'?'zh':'en', pal='colour', balls=false, count=9, message=null;
 
 /* ---------- sizing ---------- */
 let W,H,DPR,unit,bg;
@@ -311,7 +310,7 @@ async function blobsToPhotos(blobs){
 let t0=0,started=false,T={},shown={};
 function plan(){
  const n=photos.length,gap=Math.min(.32,3.4/n);
- T={wire0:5.0,wire1:8.2,clip0:6.9,gap,clipDur:1.4};
+ T={wire0:4.1,wire1:7.1,clip0:5.9,gap,clipDur:1.4};
  T.star0=T.clip0+(n-1)*gap+T.clipDur-.3;T.star1=T.star0+1.1;T.title=T.star1+.3;T.msg=T.title+1.8;T.hint=T.msg+2.8;
 }
 function restart(){
@@ -354,7 +353,7 @@ function frame(now){
  if(!dragging){yaw+=(vel+auto*idle)*dt;vel*=Math.exp(-dt*2.2)}
  if(zoomT!==null){zoom=lerp(zoom,zoomT,.15);panX=lerp(panX,0,.15);panY=lerp(panY,0,.15);if(Math.abs(zoom-zoomT)<.003){zoom=zoomT;zoomT=null}}
  cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
- CX=W/2+panX;CY=H*.44+panY;U=unit*zoom;
+ CX=W/2+panX;CY=H*.44+panY;U=unit*zoom*(started?lerp(.9,1,easeOut(clamp(t/6,0,1))):.9);
  const spin=vel+auto*idle;
 
  g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
@@ -370,17 +369,16 @@ function frame(now){
   const gr=g.createRadialGradient(0,0,0,0,0,U*1.4);gr.addColorStop(0,'#ffd7a044');gr.addColorStop(.5,'#9fb8ff14');gr.addColorStop(1,'#9fb8ff00');
   g.fillStyle=gr;g.beginPath();g.arc(0,0,U*1.4,0,TAU);g.fill();g.restore()}
 
- // branches: the trunk grows up, then each branch unfolds outward like an opening umbrella
+ // branches: the finished tree appears from the ground up behind a rising band of light
+ const RV0=TRUNK0-.25,RV1=YT+.45,rk=started?ease(clamp((t-.6)/3.3,0,1)):0,rv=lerp(RV0,RV1,rk);
  for(let i=0;i<N;i++){
-  if(typ[i]===1){const k=clamp((t-fD[i])/(i?2.2:1.1),0,1),e=easeOut(k);proj(0,fBy[i],0);fbx[i]=PX;fby[i]=PY;proj(0,lerp(fBy[i],fTy[i],e),0);ftx[i]=PX;fty[i]=PY;
-   fsc[i]=PS;fal[i]=Math.min(1,k*4);fwk[i]=1;keys[i]=k>0?0:-99;continue}
-  const k=t>9?1:clamp((t-fD[i])/1.5,0,1);
-  if(k<=0||(quality<.5&&typ[i]>1)){keys[i]=-99;continue}
-  const e=k<1?easeBack(k):1,ang=lerp(1.25,fK[i],e),len=fQ[i]*lerp(.3,1,Math.min(1,e)),ca=Math.cos(fBa[i]),sa=Math.sin(fBa[i]);
-  proj(fBr[i]*ca,fBy[i],fBr[i]*sa);fbx[i]=PX;fby[i]=PY;const z1=PZ,s1=PS;
-  const ta=lerp(fBa[i],fTa[i],Math.min(1,e)),tr=fBr[i]+Math.cos(ang)*len;
-  proj(tr*Math.cos(ta),fBy[i]+Math.sin(ang)*len,tr*Math.sin(ta));ftx[i]=PX;fty[i]=PY;
-  fsc[i]=(s1+PS)/2;fal[i]=Math.min(1,k*3);fwk[i]=lerp(.45,1,Math.min(1,e));keys[i]=(z1+PZ)/2;
+  const h=typ[i]===1?(i?fTy[i]-.05:YB-.05):Math.min(fBy[i],fTy[i]),a=rk>=1?1:clamp((rv-h)/.45,0,1);
+  if(a<=0||(quality<.5&&typ[i]>1)){keys[i]=-99;continue}
+  const sm=a*a*(3-2*a),lift=(1-sm)*.14,sh=1-(1-sm)*.1;
+  if(typ[i]===1){proj(0,fBy[i],0);fbx[i]=PX;fby[i]=PY;proj(0,fTy[i],0);ftx[i]=PX;fty[i]=PY;fsc[i]=PS;fal[i]=sm;fwk[i]=1;keys[i]=0;continue}
+  let r=fBr[i]*sh;proj(r*Math.cos(fBa[i]),fBy[i]+lift,r*Math.sin(fBa[i]));fbx[i]=PX;fby[i]=PY;const z1=PZ,s1=PS;
+  r=fTr[i]*sh;proj(r*Math.cos(fTa[i]),fTy[i]+lift,r*Math.sin(fTa[i]));ftx[i]=PX;fty[i]=PY;
+  fsc[i]=(s1+PS)/2;fal[i]=sm;fwk[i]=1;keys[i]=(z1+PZ)/2;
  }
  // wire, bulbs
  const wp=started?ease(clamp((t-T.wire0)/(T.wire1-T.wire0),0,1)):0;
@@ -450,6 +448,16 @@ function frame(now){
   }
  }
  g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+
+ // the rising band of light while the tree appears
+ if(started&&rk>0&&rk<1){const fade=Math.sin(Math.PI*rk);proj(0,rv,0);const R=Math.max(.25,env(rv)*1.25)*U*PS,x=PX,y=PY;
+  g.globalCompositeOperation='lighter';g.save();g.translate(x,y);g.scale(1,.2);
+  let gr=g.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,`rgba(255,226,160,${.55*fade})`);gr.addColorStop(.5,`rgba(255,200,120,${.18*fade})`);gr.addColorStop(1,'rgba(255,200,120,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.restore();
+  for(let j=0;j<22;j++){const a=j*2.39996+now*.6,rr=Math.max(.15,env(rv))*(1.02+.12*Math.sin(j*1.7)),yy=rv+.08*Math.sin(j*3.1+now*2);
+   proj(rr*Math.cos(a),yy,rr*Math.sin(a));const tw=.5+.5*Math.sin(now*6+j*1.9),gs=(10+8*tw)*PS*zoom;
+   g.globalAlpha=fade*(.35+.65*tw)*(PZ>-.2?1:.4);g.drawImage(GLINT,PX-gs/2,PY-gs/2,gs,gs)}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 
  // star
  if(started&&t>T.star0){
@@ -590,7 +598,7 @@ function words(el,text,letters){el.textContent='';let k=0;const zh=/[\u3400-\u9f
 function setLang(l){lang=l==='zh'?'zh':'en';document.documentElement.lang=lang==='zh'?'zh-CN':'en';const X=TEXT[lang];
  $('introText').textContent=X.intro;$('open').textContent=X.open;words($('m'),msgText(),false)}
 function msgText(){return message===null?TEXT[lang].msg:message}
-function applyLook(h){setLang(h.lang);message=(h.msg||'').trim();setLang(h.lang);pal=PAL[h.pal]?h.pal:'colour';balls=h.ba!==false&&h.ba!==0;setPal()}
+function applyLook(h){setLang(h.lang);message=(h.msg||'').trim();setLang(h.lang);pal=PAL[h.pal]?h.pal:'colour';balls=false;setPal()}
 
 /* ---------- opening a locked gift ---------- */
 const b64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
